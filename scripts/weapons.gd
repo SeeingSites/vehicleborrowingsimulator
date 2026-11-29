@@ -152,6 +152,14 @@ func _pellet(origin: Vector3, aim: Vector3, d: Dictionary) -> void:
 		if c == m.player_car or not c.is_in_group("cars"): continue
 		var tt := _ray_hit(origin, dir, c.global_position, 1.7, bt)
 		if tt >= 0.0: best = c; bt = tt
+	var rp: Array = m.net.ray_hit(origin, dir, bt) if m.net and m.net.online() else []
+	if not rp.is_empty():   # another online player is the nearest thing hit
+		bt = rp[1]
+		end = origin + dir * bt
+		m.net.send_hit(rp[0], d["dmg"])
+		_spark(end, Color(1.0, 0.4, 0.9))
+		_tracer(origin, end, d["color"])
+		return
 	end = origin + dir * bt
 	if best is Ped:
 		var pd: Ped = best

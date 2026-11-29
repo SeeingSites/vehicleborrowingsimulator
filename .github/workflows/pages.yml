@@ -61,6 +61,24 @@ jobs:
           set -o pipefail
           timeout 900 ~/godot-bin/godot --headless --fixed-fps 60 --path . -- --test 2>&1 | grep -E "^(PASS|FAIL|TESTS)"
 
+      - name: Online play test (two clients on a local relay)
+        run: |
+          set -euo pipefail
+          (cd server && npm ci --no-audit --no-fund && (npx wrangler dev --port 8787 --ip 127.0.0.1 > /tmp/relay.log 2>&1 &))
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
+          # a stray traffic car can kill player a before b's first shot: allow 3 attempts
+          for attempt in 1 2 3; do
+            room="CI$RANDOM"
+            (timeout 180 ~/godot-bin/godot --headless --fixed-fps 60 --path . -- --room=$room --relay=ws://127.0.0.1:8787 --nettest=a > a.log 2>&1 || true) &
+            sleep 1
+            timeout 180 ~/godot-bin/godot --headless --fixed-fps 60 --path . -- --room=$room --relay=ws://127.0.0.1:8787 --nettest=b > b.log 2>&1 || true
+            wait
+            grep -h NETRESULT a.log b.log || true
+            if grep -q '"ok":true,"role":"a"' a.log && grep -q '"ok":true,"other_dead"' b.log; then exit 0; fi
+          done
+          tail -20 /tmp/relay.log
+          exit 1
+
       - name: Export Web build
         run: |
           set -euo pipefail

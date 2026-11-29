@@ -21,6 +21,7 @@ var zone_l: Label
 var evade_l: Label
 var respect: Control
 var shown_cash := 0.0
+var net_l: Label
 
 func _ready() -> void:
 	layer = 10
@@ -74,6 +75,8 @@ func _ready() -> void:
 	evade_l.size = Vector2(300, 24)
 	respect = Respect.new()
 	add_child(respect)
+	net_l = _label(18, Color(1.0, 0.55, 0.95))
+	net_l.size = Vector2(420, 26)
 
 func show_wasted(on: bool) -> void:
 	show_overlay(on, "WASTED", Color(0.95, 0.1, 0.1))
@@ -143,6 +146,10 @@ func _process(dt: float) -> void:
 	if zone_l.visible: zone_l.text = cr.zone_msg
 	zone_l.position = Vector2(vs.x * 0.5 - 350, vs.y - (300 if touch_ui != null and touch_ui.visible and vs.x < 1000 else 96))
 	respect.position = Vector2(vs.x - 290, 160)
+	var nt: String = Game.main.net.status_text() if Game.main and Game.main.net else ""
+	net_l.visible = nt != ""
+	net_l.text = nt
+	net_l.position = Vector2(14, 380 if vs.x >= 1000 else 380)
 	respect.queue_redraw()
 	var car = Game.main.player_car if Game.main else null
 	speed_l.text = ""
@@ -288,6 +295,13 @@ class Minimap extends Control:
 				draw_circle(q, r, Color(0, 0, 0, 0.75))
 				draw_arc(q, r, 0, TAU, 16, b[1], 2.0)
 				draw_string(f, q + Vector2(-5, 5), b[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, b[1])
+		if m.net:   # other online players
+			for rp in m.net.remotes.values():
+				var q: Vector2 = to_map.call(rp.global_position)
+				var inside := q.x > 6 and q.y > 6 and q.x < SZ - 6 and q.y < SZ - 6
+				if not inside: q = (ctr + (q - ctr).normalized() * (SZ * 0.5 - 10)).clamp(Vector2(8, 8), Vector2(SZ - 8, SZ - 8))
+				draw_circle(q, 6.0, Color(1.0, 0.3, 0.9))
+				draw_arc(q, 6.0, 0, TAU, 16, Color.WHITE, 1.5)
 		# player arrow (always pointing up)
 		var pts := PackedVector2Array([ctr + Vector2(0, -11), ctr + Vector2(8, 8), ctr + Vector2(0, 4), ctr + Vector2(-8, 8)])
 		draw_colored_polygon(pts, Color(0.2, 1.0, 0.35))
