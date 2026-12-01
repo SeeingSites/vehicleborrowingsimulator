@@ -4,7 +4,7 @@ extends Node
 ## Traffic, pedestrians and police stay local. Relay: server/worker.js (Cloudflare Worker).
 ##   ?room=ABCD (web) or -- --room=ABCD joins a room; --relay=ws://127.0.0.1:8787 overrides the relay.
 
-const RELAY := "wss://downtown-rampage-relay.example.workers.dev"   # set to the deployed Worker URL
+const RELAY := "wss://downtown-rampage-relay.seeingsites.workers.dev"
 const SEND_HZ := 12.0
 const KILL_PAY := 500
 

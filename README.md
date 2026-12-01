@@ -85,7 +85,7 @@ and each game applies the hits it receives (so it trusts the other players: fine
   The browser URL becomes `?room=CODE`: share it and others land in the same room.
 - The relay is a Cloudflare Worker + Durable Object in `server/` (one object per room).
   `cd server && npm ci && npx wrangler dev` runs it locally; `npx wrangler deploy` publishes it.
-  Set `RELAY` in `scripts/net.gd` to the deployed `wss://…workers.dev` URL (or pass `?relay=` / `--relay=`).
+  Live relay: `wss://downtown-rampage-relay.seeingsites.workers.dev` (`RELAY` in `scripts/net.gd`; override with `?relay=` / `--relay=`).
 - Two-client check (CI runs it against a local relay):
   `godot --headless --fixed-fps 60 --path . -- --room=TEST --relay=ws://127.0.0.1:8787 --nettest=a` and the same with `--nettest=b`.
 
