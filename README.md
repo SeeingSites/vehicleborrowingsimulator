@@ -77,6 +77,18 @@ Other rules: a hit job only counts if you make the kill (someone else getting th
 explosion count as yours if you shot or rammed the car that blew up; stolen cars you abandon are removed after a minute
 out of sight.
 
+## Online play
+Up to 8 players share a city in a room: you see each other on foot and in cars (mini-map: pink dots), and can
+shoot, run over and blow each other up; a kill pays $500. Traffic, pedestrians and police stay local to each player,
+and each game applies the hits it receives (so it trusts the other players: fine among friends, not cheat-proof).
+- Pause (Esc / Start / II) → **HOST ONLINE (H)** makes a room code; **JOIN ROOM (J)** asks for one.
+  The browser URL becomes `?room=CODE`: share it and others land in the same room.
+- The relay is a Cloudflare Worker + Durable Object in `server/` (one object per room).
+  `cd server && npm ci && npx wrangler dev` runs it locally; `npx wrangler deploy` publishes it.
+  Live relay: `wss://downtown-rampage-relay.seeingsites.workers.dev` (`RELAY` in `scripts/net.gd`; override with `?relay=` / `--relay=`).
+- Two-client check (CI runs it against a local relay):
+  `godot --headless --fixed-fps 60 --path . -- --room=TEST --relay=ws://127.0.0.1:8787 --nettest=a` and the same with `--nettest=b`.
+
 ## Playthroughs
 `scripts/play.gd` plays the game through the normal inputs (virtual-stick vector, E / fire / handbrake) with a small
 road-grid autopilot and on-screen captions: `joyride`, `phone_job`, `hit_job`, `five_stars`.

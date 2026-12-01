@@ -20,6 +20,7 @@ var weapons
 var crime
 var save
 var pause
+var net
 var fps_t := 0.0
 var engine_snd: AudioStreamPlayer
 var skid_snd: AudioStreamPlayer
@@ -84,6 +85,11 @@ func _ready() -> void:
 	save.setup(self, not Game.test and Game.sim_seconds <= 0.0 and Game.shot == "" and Game.play == "")
 	pause = load("res://scripts/pause.gd").new()
 	add_child(pause)
+	net = load("res://scripts/net.gd").new()
+	add_child(net)
+	net.setup(self)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--nettest="): load("res://scripts/nettest.gd").new().run(self, a.substr(10))
 	Game.wanted_changed.connect(_on_wanted)
 	engine_snd = _loop_player("engine", -10.0)
 	skid_snd = _loop_player("skid", -12.0)
@@ -335,6 +341,7 @@ func explosion(pos: Vector3, src: Node, blame := false) -> void:
 	for p in get_tree().get_nodes_in_group("peds"):
 		var d: float = p.global_position.distance_to(pos)
 		if d < 7.0 and p.alive: p.kill((p.global_position - pos).normalized(), blame)
+	if net: net.blast(pos, blame or src == player_car)
 	if src == player_car or (player.visible and player.global_position.distance_to(pos) < 6.5):
 		wasted()
 
