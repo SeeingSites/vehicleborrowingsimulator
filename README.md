@@ -77,6 +77,38 @@ Other rules: a hit job only counts if you make the kill (someone else getting th
 explosion count as yours if you shot or rammed the car that blew up; stolen cars you abandon are removed after a minute
 out of sight.
 
+## Desktop version
+Native builds for **Windows**, **Linux** and **macOS** (universal) come from `.github/workflows/desktop.yml`:
+every PR / main push uploads them as a workflow artifact, and pushing a tag (`git tag v1.0.0 && git push origin v1.0.0`)
+attaches `DowntownRampage-{windows,linux,macos}.zip` to a GitHub Release. Single-file executables (game data embedded).
+- F11 toggles fullscreen. Keyboard, mouse and gamepad all work; online play uses the same relay as the web build.
+- Saves live in the OS user-data folder (`%APPDATA%\Godot\app_userdata\…`, `~/.local/share/godot/app_userdata/…`,
+  `~/Library/Application Support/Godot/app_userdata/…`).
+- The builds aren't code-signed: Windows SmartScreen needs **More info → Run anyway**; on macOS right-click the app →
+  **Open** the first time (it's ad-hoc signed, not notarized). Linux: `chmod +x DowntownRampage.x86_64`.
+- Local export: `./tools/godot --headless --path . --export-release "Linux" desktop_build/linux/DowntownRampage.x86_64`
+  (needs the desktop export templates installed).
+
+## Android
+The same workflow builds `DowntownRampage-android.apk` (arm64 + armv7, touch controls, online play, rotates with the
+phone). Install it from the Release / workflow artifact on the phone (allow "install unknown apps" for the browser).
+Signing: add two repository secrets (Settings → Secrets and variables → Actions) so every build is signed with the
+same key and installs as an update:
+
+    keytool -genkeypair -keystore downtown-rampage.keystore -alias downtownrampage -keyalg RSA -keysize 2048 \
+        -validity 10000 -dname "CN=Downtown Rampage"
+    base64 -w0 downtown-rampage.keystore     # -> secret ANDROID_KEYSTORE_B64
+                                             # the password you chose -> secret ANDROID_KEYSTORE_PASSWORD
+
+Keep the keystore file and password backed up: without them you can't ship updates to the same installs. Without the
+secrets, CI signs with a throwaway key (installable, but each build needs uninstalling the previous one).
+
+## iPhone / iPad
+CI exports an unsigned **Xcode project** (`DowntownRampage-ios-xcode-project.zip`). With an Apple Developer account:
+open `DowntownRampage.xcodeproj` on a Mac, set your Team under Signing & Capabilities, and run it on a device or archive
+it for TestFlight (replace the placeholder `application/app_store_team_id` in `export_presets.cfg` with your team ID).
+Until then, iPhone players can use the web version (Safari → Share → Add to Home Screen).
+
 ## Online play
 Up to 8 players share a city in a room: you see each other on foot and in cars (mini-map: pink dots), and can
 shoot, run over and blow each other up; a kill pays $500. Traffic, pedestrians and police stay local to each player,
