@@ -79,8 +79,9 @@ out of sight.
 
 ## Desktop version
 Native builds for **Windows**, **Linux** and **macOS** (universal) come from `.github/workflows/desktop.yml`:
-every PR / main push uploads them as a workflow artifact, and pushing a tag (`git tag v1.0.0 && git push origin v1.0.0`)
-attaches `DowntownRampage-{windows,linux,macos}.zip` to a GitHub Release. Single-file executables (game data embedded).
+every PR / main push uploads them as a workflow artifact. **Releases are automatic:** when `main` has a `VERSION`
+with no matching release yet (e.g. `1.0.1` → `v1.0.1`), CI tags it and publishes a GitHub Release with every build;
+so to ship, bump `VERSION` in a PR and merge it. (Pushing a `v*` tag by hand also works.) Single-file executables (game data embedded).
 - F11 toggles fullscreen. Keyboard, mouse and gamepad all work; online play uses the same relay as the web build.
 - Saves live in the OS user-data folder (`%APPDATA%\Godot\app_userdata\…`, `~/.local/share/godot/app_userdata/…`,
   `~/Library/Application Support/Godot/app_userdata/…`).
