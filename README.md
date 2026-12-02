@@ -103,6 +103,12 @@ same key and installs as an update:
 Keep the keystore file and password backed up: without them you can't ship updates to the same installs. Without the
 secrets, CI signs with a throwaway key (installable, but each build needs uninstalling the previous one).
 
+## iPhone / iPad
+CI exports an unsigned **Xcode project** (`DowntownRampage-ios-xcode-project.zip`). With an Apple Developer account:
+open `DowntownRampage.xcodeproj` on a Mac, set your Team under Signing & Capabilities, and run it on a device or archive
+it for TestFlight (replace the placeholder `application/app_store_team_id` in `export_presets.cfg` with your team ID).
+Until then, iPhone players can use the web version (Safari → Share → Add to Home Screen).
+
 ## Online play
 Up to 8 players share a city in a room: you see each other on foot and in cars (mini-map: pink dots), and can
 shoot, run over and blow each other up; a kill pays $500. Traffic, pedestrians and police stay local to each player,
