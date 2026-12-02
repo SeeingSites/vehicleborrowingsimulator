@@ -14,3 +14,4 @@ web_build/*
 # OS / editor
 .DS_Store
 *.swp
+desktop_build/*

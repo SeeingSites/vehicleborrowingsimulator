@@ -86,6 +86,9 @@ func _ready() -> void:
 	_add_action("weapon_next", [KEY_Q, KEY_TAB])
 	_add_action("pause", [KEY_ESCAPE, KEY_P])
 	_add_action("mute", [KEY_M])
+	_add_action("fullscreen", [KEY_F11])
+	if not OS.has_feature("web") and DisplayServer.get_name() != "headless":
+		get_window().min_size = Vector2i(800, 450)
 	var mb := InputEventMouseButton.new(); mb.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("fire", mb)
 	# gamepad (only the left stick was mapped): Y enter/exit, X / RT fire, A / LT handbrake,
@@ -120,6 +123,11 @@ func is_muted() -> bool:
 	return AudioServer.is_bus_mute(0)
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if ev.is_action_pressed("fullscreen") and not ev.is_echo():
+		var w := get_window()
+		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		get_viewport().set_input_as_handled()
+		return
 	if ev.is_action_pressed("mute") and not ev.is_echo():
 		set_muted(not is_muted())
 		message.emit("SOUND OFF" if is_muted() else "SOUND ON", Color(0.8, 0.8, 0.8))
