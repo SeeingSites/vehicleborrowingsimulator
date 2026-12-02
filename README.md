@@ -89,6 +89,20 @@ attaches `DowntownRampage-{windows,linux,macos}.zip` to a GitHub Release. Single
 - Local export: `./tools/godot --headless --path . --export-release "Linux" desktop_build/linux/DowntownRampage.x86_64`
   (needs the desktop export templates installed).
 
+## Android
+The same workflow builds `DowntownRampage-android.apk` (arm64 + armv7, touch controls, online play, rotates with the
+phone). Install it from the Release / workflow artifact on the phone (allow "install unknown apps" for the browser).
+Signing: add two repository secrets (Settings → Secrets and variables → Actions) so every build is signed with the
+same key and installs as an update:
+
+    keytool -genkeypair -keystore downtown-rampage.keystore -alias downtownrampage -keyalg RSA -keysize 2048 \
+        -validity 10000 -dname "CN=Downtown Rampage"
+    base64 -w0 downtown-rampage.keystore     # -> secret ANDROID_KEYSTORE_B64
+                                             # the password you chose -> secret ANDROID_KEYSTORE_PASSWORD
+
+Keep the keystore file and password backed up: without them you can't ship updates to the same installs. Without the
+secrets, CI signs with a throwaway key (installable, but each build needs uninstalling the previous one).
+
 ## Online play
 Up to 8 players share a city in a room: you see each other on foot and in cars (mini-map: pink dots), and can
 shoot, run over and blow each other up; a kill pays $500. Traffic, pedestrians and police stay local to each player,
