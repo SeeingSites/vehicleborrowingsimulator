@@ -137,7 +137,7 @@ func _on_msg(txt: String) -> void:
 		"hit":
 			_take_hit(from, clampf(float(o.get("dmg", 0.0)), 0.0, 250.0), str(o.get("k", "")))
 		"kill":
-			Game.reward(KILL_PAY, "PLAYER %d WASTED" % from, Color(1, 0.4, 0.9))
+			Game.reward(KILL_PAY, "PLAYER %d FLATLINED" % from, Color(1, 0.4, 0.9))
 
 func _drop(id) -> void:
 	if remotes.has(id):

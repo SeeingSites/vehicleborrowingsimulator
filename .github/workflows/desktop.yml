@@ -33,7 +33,7 @@ jobs:
           path: |
             ~/godot-bin
             ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable
-          key: godot-${{ env.GODOT_RELEASE }}-desktop-android-ios
+          key: godot-${{ env.GODOT_RELEASE }}-desktop-android-ios-gradle
 
       - name: Install Godot ${{ env.GODOT_RELEASE }} (pinned) and desktop templates
         if: steps.godot-cache.outputs.cache-hit != 'true'
@@ -48,7 +48,7 @@ jobs:
           chmod +x ~/godot-bin/godot
           curl -fsSL -o /tmp/templates.tpz "${base}/Godot_v${GODOT_RELEASE}_export_templates.tpz"
           unzip -o -q /tmp/templates.tpz 'templates/linux_release.x86_64' 'templates/windows_release_x86_64.exe' \
-            'templates/macos.zip' 'templates/android_release.apk' 'templates/android_debug.apk' 'templates/ios.zip' \
+            'templates/macos.zip' 'templates/android_release.apk' 'templates/android_debug.apk' 'templates/android_source.zip' 'templates/ios.zip' \
             'templates/version.txt' -d "$tpl"
           dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
           mkdir -p "$dest"
@@ -100,6 +100,16 @@ jobs:
           test -s desktop_build/android/DowntownRampage.apk
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs desktop_build/android/DowntownRampage.apk | head -3
           cp desktop_build/android/DowntownRampage.apk dist/DowntownRampage-android.apk
+          # Google Play bundle: Gradle build from the Android build template, signed with the same key
+          # (the Play "upload key"). Built on every run to prove it works; shipped only with the real key.
+          ~/godot-bin/godot --headless --path . --install-android-build-template
+          ~/godot-bin/godot --headless --path . --export-release "Android Play" desktop_build/android/DowntownRampage.aab
+          test -s desktop_build/android/DowntownRampage.aab
+          if [ -n "${KS_B64:-}" ]; then
+            cp desktop_build/android/DowntownRampage.aab dist/DowntownRampage-android-play.aab
+          else
+            echo "::warning::Play AAB built but signed with a throwaway key, so it isn't shipped. Add the ANDROID_KEYSTORE_* secrets."
+          fi
           rm -f /tmp/release.keystore
 
       - name: Export iOS Xcode project (unsigned; build/sign it in Xcode with an Apple developer account)
@@ -122,6 +132,8 @@ jobs:
           path: |
             dist/*.zip
             dist/*.apk
+            dist/*.aab
+          if-no-files-found: error
           retention-days: 14
 
       - name: Publish GitHub Release (new VERSION on main, or a pushed v* tag)
@@ -137,11 +149,11 @@ jobs:
           fi
           if gh release view "$tag" >/dev/null 2>&1; then
             if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-              gh release upload "$tag" dist/*.zip dist/*.apk --clobber
+              gh release upload "$tag" dist/* --clobber
             else
               echo "Release $tag already exists: bump VERSION to publish a new one."
             fi
           else
-            gh release create "$tag" dist/*.zip dist/*.apk --target "$GITHUB_SHA" \
+            gh release create "$tag" dist/* --target "$GITHUB_SHA" \
               --title "Downtown Rampage $tag" --generate-notes
           fi

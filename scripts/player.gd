@@ -28,7 +28,7 @@ func _ready() -> void:
 	cs.shape = sh; cs.position = Vector3(0, 0.9, 0)
 	add_child(cs)
 	arms = Ped.make_visual(self, Color(1.0, 0.85, 0.1), Color(0.95, 0.78, 0.62), Color(0.15, 0.1, 0.05), Color(0.1, 0.1, 0.12))
-	# green "player" marker ring like GTA2's arrow
+	# green "player" marker ring
 	var ring := MeshInstance3D.new()
 	var tm := TorusMesh.new(); tm.inner_radius = 0.9; tm.outer_radius = 1.05
 	ring.mesh = tm; ring.material_override = Tex.mat_col(Color(0.2, 1.0, 0.3), true)

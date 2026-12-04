@@ -1,11 +1,11 @@
 extends Node3D
-## v4 crime loop (GTA2-style):
+## v4 crime loop:
 ##  * car theft: break into parked cars (alarm), pull drivers out; stars if a cop or a bystander sees it
 ##  * escalating police: cop cars -> cops on foot -> armed cops (3*) -> roadblocks (4*) -> SWAT vans (5-6*)
 ##  * evasion: stars only decay while no cop can see you; respray shop clears heat for cash
 ##  * busted (police station, weapons confiscated, fine) vs wasted (hospital bill, keep weapons)
 ##  * payphone missions per gang, gated by respect; three gangs with turf and rivalries
-##  * cash multiplier, mugging, car crusher, weapon shop (Ammu-Nation style), kill frenzy
+##  * cash multiplier, mugging, car crusher, weapon shop (gun shop), mayhem challenge
 
 const COP_CARS := [0, 1, 2, 3, 4, 4, 4]
 const SWAT_VANS := [0, 0, 0, 0, 0, 1, 2]
@@ -87,7 +87,7 @@ func _place_facilities() -> void:
 	respray_pos = bc.call(open_blocks[0])
 	crusher_pos = bc.call(open_blocks[1])
 	drop_pos = bc.call(open_blocks[2])
-	_garage(respray_pos, Color(0.25, 0.6, 1.0), "PAY 'N' SPRAY")
+	_garage(respray_pos, Color(0.25, 0.6, 1.0), "SPRAY SHOP")
 	_garage(crusher_pos, Color(0.95, 0.8, 0.1), "CAR CRUSHER")
 	_pad(drop_pos, Color(1.0, 0.85, 0.2), 4.0, "DROP-OFF", 0.0)
 	print("CRIME facilities respray=", open_blocks[0], " crusher=", open_blocks[1], " drop=", open_blocks[2])
@@ -100,7 +100,7 @@ func _place_facilities() -> void:
 		_pad(p, m.weapons.DEFS[w]["color"], 1.2, "", 0.0)
 		_sign(p, "%s\n$%d" % [w.to_upper(), SHOP[i][1]], m.weapons.DEFS[w]["color"], 2.4).font_size = 40
 		shop_pads.append([p, w, SHOP[i][1], SHOP[i][2]])
-	_sign(sp + Vector3(0, 0, -1.6), "AMMU", Color(1, 0.3, 0.2), 6.5)
+	_sign(sp + Vector3(0, 0, -1.6), "GUNS", Color(1, 0.3, 0.2), 6.5)
 	# gang payphones
 	var phone_blocks := [Vector2i(1, 3), Vector2i(6, 4), Vector2i(4, 6)]
 	for g in 3:
@@ -112,7 +112,7 @@ func _place_facilities() -> void:
 	_sign(hospital_pos + Vector3(0, 0, 0.5), "+ HOSPITAL", Color(1, 0.25, 0.25), 5.0)
 	_pad(police_pos, Color(0.3, 0.45, 1.0), 1.6, "", 0.0)
 	_sign(police_pos, "POLICE", Color(0.4, 0.6, 1.0), 5.0)
-	# kill frenzy skull
+	# mayhem challenge skull
 	skull = _skull(_sidewalk_mid(Vector2i(3, 2), 2) + Vector3(-6, 0, 0))
 
 func _mat(col: Color, a := 1.0) -> StandardMaterial3D:
@@ -193,7 +193,7 @@ func _skull(p: Vector3) -> Node3D:
 		var eye := MeshInstance3D.new(); var eb := BoxMesh.new(); eb.size = Vector3(0.22, 0.2, 0.22)
 		eye.mesh = eb; eye.material_override = _mat(Color(0.8, 0.0, 0.0))
 		n.add_child(eye); eye.position = Vector3(sx * 0.2, 0.5, -0.25)
-	var l := Label3D.new(); l.text = "KILL FRENZY"; l.font_size = 40; l.outline_size = 16; l.modulate = Color(1, 0.2, 0.2)
+	var l := Label3D.new(); l.text = "MAYHEM"; l.font_size = 40; l.outline_size = 16; l.modulate = Color(1, 0.2, 0.2)
 	l.pixel_size = 0.014; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.position = Vector3(0, 2.0, 0)
 	n.add_child(l)
 	return n
@@ -286,7 +286,7 @@ func _on_killed(p: Ped, by_player: bool) -> void:
 	if not frenzy.is_empty():
 		frenzy["got"] += 1
 		if frenzy["got"] >= frenzy["need"]:
-			Game.reward(2000, "FRENZY PASSED!", Color(1, 0.3, 0.3))
+			Game.reward(2000, "MAYHEM PASSED!", Color(1, 0.3, 0.3))
 			Game.mult = mini(Game.mult + 1, Game.MULT_MAX)
 			frenzy = {}
 			last_event = "frenzy_pass"
@@ -490,7 +490,7 @@ func objective_text() -> String:
 			"run": s = "Checkpoint %d/%d in any car" % [mission["cp"] + 1, mission["cps"].size()]
 		parts.append("%s  %d:%02d" % [s, int(mission["left"]) / 60, int(mission["left"]) % 60])
 	if not frenzy.is_empty():
-		parts.append("KILL FRENZY  %d/%d  %ds" % [frenzy["got"], frenzy["need"], int(frenzy["t"])])
+		parts.append("MAYHEM  %d/%d  %ds" % [frenzy["got"], frenzy["need"], int(frenzy["t"])])
 	return "\n".join(parts)
 
 func zone(text: String) -> void:
@@ -502,9 +502,9 @@ func busted() -> void:
 	busy = true
 	m.player.dying = true
 	if m.player_car: m.toggle_car()
-	m.hud.show_overlay(true, "BUSTED", Color(0.35, 0.55, 1.0))
+	m.hud.show_overlay(true, "ARRESTED", Color(0.35, 0.55, 1.0))
 	Engine.time_scale = 0.5
-	_mission_fail("BUSTED")
+	_mission_fail("ARRESTED")
 	frenzy = {}
 	await get_tree().create_timer(3.0, true, false, true).timeout
 	Engine.time_scale = 1.0
@@ -526,7 +526,7 @@ func after_wasted() -> void:
 	var bill := mini(Game.cash, 250)
 	Game.add_cash(-bill)
 	Game.mult = 1
-	_mission_fail("WASTED")
+	_mission_fail("FLATLINED")
 	frenzy = {}
 	_clear_cops()
 	Game.message.emit("HOSPITAL -$%d" % bill, Color(1, 0.4, 0.4))
@@ -682,7 +682,7 @@ func respray(c: Car) -> bool:
 		return false
 	var cost := RESPRAY_COST if Game.wanted > 0 else REPAIR_COST
 	if Game.wanted == 0 and c.health > 95.0:
-		zone("Pay 'n' Spray: nothing to fix"); return true
+		zone("Spray shop: nothing to fix"); return true
 	if Game.cash < cost:
 		Game.message.emit("NEED $%d" % cost, Color(1, 0.4, 0.4)); last_event = "respray_broke"; return true
 	Game.add_cash(-cost)
@@ -743,7 +743,7 @@ func _physics_process(dt: float) -> void:
 	if not frenzy.is_empty():
 		frenzy["t"] -= dt
 		if frenzy["t"] <= 0.0:
-			Game.message.emit("FRENZY FAILED", Color(1, 0.3, 0.3))
+			Game.message.emit("MAYHEM FAILED", Color(1, 0.3, 0.3))
 			frenzy = {}
 			last_event = "frenzy_fail"
 	# gangs: keep 6 alive per turf
@@ -772,7 +772,7 @@ func start_frenzy() -> void:
 	skull_cd = 90.0
 	m.weapons.give("smg", 150)
 	m.play_at("ring", m.player.global_position, 0.0)
-	Game.message.emit("KILL FRENZY!", Color(1, 0.2, 0.2))
+	Game.message.emit("MAYHEM!", Color(1, 0.2, 0.2))
 	zone("Kill 12 people in 40 seconds  ·  SMG supplied")
 	last_event = "frenzy_start"
 
@@ -791,7 +791,7 @@ func blips() -> Array:
 	var out := [[respray_pos, Color(0.25, 0.6, 1.0), "R", false], [crusher_pos, Color(0.95, 0.8, 0.1), "C", false],
 		[shop_pads[1][0], Color(1, 0.3, 0.2), "$", false], [hospital_pos, Color(1, 1, 1), "H", false], [police_pos, Color(0.4, 0.6, 1.0), "P", false]]
 	for ph in phones: out.append([ph[0], Game.GANGS[ph[1]]["col"], "☎", false])
-	if skull and skull.visible: out.append([skull.global_position, Color(1, 0.2, 0.2), "K", false])
+	if skull and skull.visible: out.append([skull.global_position, Color(1, 0.2, 0.2), "M", false])
 	var tp = mission_target_pos()
 	if tp != null: out.append([tp, Color(1, 0.9, 0.2), "!", true])
 	return out
