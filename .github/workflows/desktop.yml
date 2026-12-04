@@ -23,6 +23,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
@@ -96,14 +97,16 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_RELEASE_USER=downtownrampage
           # every build gets a higher version code so phones accept it as an update
           sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/; s/^version\/name=.*/version\/name=\"$(tr -d '[:space:]' < VERSION)\"/" export_presets.cfg
-          ~/godot-bin/godot --headless --path . --export-release "Android" desktop_build/android/DowntownRampage.apk
+          timeout 600 ~/godot-bin/godot --headless --path . --export-release "Android" desktop_build/android/DowntownRampage.apk
           test -s desktop_build/android/DowntownRampage.apk
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs desktop_build/android/DowntownRampage.apk | head -3
           cp desktop_build/android/DowntownRampage.apk dist/DowntownRampage-android.apk
           # Google Play bundle: Gradle build from the Android build template, signed with the same key
           # (the Play "upload key"). Built on every run to prove it works; shipped only with the real key.
-          ~/godot-bin/godot --headless --path . --install-android-build-template
-          ~/godot-bin/godot --headless --path . --export-release "Android Play" desktop_build/android/DowntownRampage.aab
+          # --install-android-build-template only works combined with an export command (on its own Godot
+          # just launches the game, which hung this step until the job timed out)
+          timeout 1200 ~/godot-bin/godot --headless --path . --install-android-build-template \
+            --export-release "Android Play" desktop_build/android/DowntownRampage.aab
           test -s desktop_build/android/DowntownRampage.aab
           if [ -n "${KS_B64:-}" ]; then
             cp desktop_build/android/DowntownRampage.aab dist/DowntownRampage-android-play.aab
