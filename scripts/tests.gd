@@ -169,7 +169,7 @@ func _go() -> void:
 	await _wait(0.4)
 	car.global_position = c.respray_pos; car.velocity = Vector3.ZERO
 	await _wait(0.5)
-	ok("Pay 'n' Spray: -$500, wanted cleared, car repaired", Game.wanted == 0 and Game.cash == 500 and car.health == 100.0, "w=%d cash=%d hp=%.0f ev=%s" % [Game.wanted, Game.cash, car.health, c.last_event])
+	ok("Spray shop: -$500, wanted cleared, car repaired", Game.wanted == 0 and Game.cash == 500 and car.health == 100.0, "w=%d cash=%d hp=%.0f ev=%s" % [Game.wanted, Game.cash, car.health, c.last_event])
 	car.global_position = c.respray_pos + Vector3(0, 0, 12)
 	await _wait(0.3)
 	Game.set_wanted(2); c.police_cd = 99.0
@@ -177,7 +177,7 @@ func _go() -> void:
 	await _wait(0.4)
 	car.global_position = c.respray_pos
 	await _wait(0.5)
-	ok("Pay 'n' Spray refuses while a cop is watching", Game.wanted == 2 and c.last_event == "respray_seen", "w=%d ev=%s" % [Game.wanted, c.last_event])
+	ok("Spray shop refuses while a cop is watching", Game.wanted == 2 and c.last_event == "respray_seen", "w=%d ev=%s" % [Game.wanted, c.last_event])
 	spy.queue_free()
 	c.police_cd = 0.0
 	# 8. crusher
@@ -195,10 +195,10 @@ func _go() -> void:
 	m.weapons.clear()
 	m.player.global_position = c.shop_pads[2][0]
 	await _wait(0.3)
-	ok("Ammu shop: shotgun for $600", m.weapons.ammo.get("shotgun", 0) == 16 and Game.cash == 100, "cash=%d" % Game.cash)
+	ok("Gun shop: shotgun for $600", m.weapons.ammo.get("shotgun", 0) == 16 and Game.cash == 100, "cash=%d" % Game.cash)
 	m.player.global_position = c.shop_pads[1][0]
 	await _wait(0.3)
-	ok("Ammu shop: can't afford SMG", m.weapons.ammo.get("smg", 0) == 0 and c.last_event == "shop_broke")
+	ok("Gun shop: can't afford SMG", m.weapons.ammo.get("smg", 0) == 0 and c.last_event == "shop_broke")
 	# 10. mugging
 	await _reset()
 	pos = _spot(3) + Vector3(0, 0, 4.0)
@@ -265,19 +265,19 @@ func _go() -> void:
 		car.global_position = c.mission["cps"][k]; car.velocity = Vector3.ZERO
 		await _wait(0.2)
 	ok("timed run: all checkpoints -> passed", c.mission.is_empty() and c.last_event == "mission_pass_2", c.last_event)
-	# 14. kill frenzy
+	# 14. mayhem challenge
 	await _reset()
 	m.player.global_position = c.skull.global_position
 	c.skull_cd = 0.0
 	await _wait(0.2)
-	ok("kill frenzy starts at the skull", not c.frenzy.is_empty() and m.weapons.ammo.get("smg", 0) >= 150)
+	ok("mayhem challenge starts at the skull", not c.frenzy.is_empty() and m.weapons.ammo.get("smg", 0) >= 150)
 	var cash0 := Game.cash
 	var mult0 := Game.mult
 	var vics := 0
 	for p in get_tree().get_nodes_in_group("peds"):
 		if p.role == "civ" and p.alive and vics < 12:
 			p.hit(999.0, Vector3.FORWARD, true); vics += 1
-	ok("kill frenzy: 12 kills -> passed, bonus and multiplier+1", c.frenzy.is_empty() and c.last_event == "frenzy_pass" and Game.mult == mini(mult0 + 1, 5) and Game.cash >= cash0 + 2000 * mult0, "ev=%s" % c.last_event)
+	ok("mayhem challenge: 12 kills -> passed, bonus and multiplier+1", c.frenzy.is_empty() and c.last_event == "frenzy_pass" and Game.mult == mini(mult0 + 1, 5) and Game.cash >= cash0 + 2000 * mult0, "ev=%s" % c.last_event)
 	# 15. busted vs wasted
 	await _reset()
 	Game.cash = 3000; Game.mult = 3
@@ -285,13 +285,13 @@ func _go() -> void:
 	Game.set_wanted(2)
 	c.busted()
 	await _wait(3.5)
-	ok("BUSTED: fine 10% (min $100), weapons taken, x1, at police station", Game.cash == 2700 and m.weapons.ammo.is_empty() and Game.mult == 1 and Game.wanted == 0 and m.player.global_position.distance_to(c.police_pos) < 1.0, "cash=%d" % Game.cash)
+	ok("ARRESTED: fine 10% (min $100), weapons taken, x1, at police station", Game.cash == 2700 and m.weapons.ammo.is_empty() and Game.mult == 1 and Game.wanted == 0 and m.player.global_position.distance_to(c.police_pos) < 1.0, "cash=%d" % Game.cash)
 	await _reset()
 	Game.cash = 3000; Game.mult = 3
 	m.weapons.give("smg", 50)
 	m.wasted()
 	await _wait(4.5)
-	ok("WASTED: $250 hospital bill, weapons kept, x1, at hospital", Game.cash == 2750 and m.weapons.ammo.get("smg", 0) == 50 and Game.mult == 1 and m.player.global_position.distance_to(c.hospital_pos) < 1.0, "cash=%d" % Game.cash)
+	ok("FLATLINED: $250 hospital bill, weapons kept, x1, at hospital", Game.cash == 2750 and m.weapons.ammo.get("smg", 0) == 50 and Game.mult == 1 and m.player.global_position.distance_to(c.hospital_pos) < 1.0, "cash=%d" % Game.cash)
 	# 16. arrest on foot by a cop
 	await _reset()
 	_quiet(Vector3.ZERO, 0.0)
@@ -373,7 +373,7 @@ func _regressions() -> void:
 	m.weapons._pellet(pos + Vector3(0, 1.1, -0.8), Vector3(0, 0, -1), {"dmg": 10.0, "spread": 0.0, "range": 20.0, "color": Color.WHITE})
 	ok("shooting a wreck adds no wanted level", Game.wanted == 0, "w=%d" % Game.wanted)
 	wreck.queue_free()
-	# Pay 'n' Spray works once the watching cop loses sight, without leaving the pad
+	# Spray shop works once the watching cop loses sight, without leaving the pad
 	await _reset()
 	_quiet(c.respray_pos, 60.0)
 	var car2: Car = m.spawn_car(c.respray_pos + Vector3(0, 0, 12), 0.0, Color.WHITE, false, "sedan")
@@ -386,7 +386,7 @@ func _regressions() -> void:
 	var refused: bool = c.last_event == "respray_seen"
 	spy.queue_free()
 	await _wait(0.8)
-	ok("Pay 'n' Spray: refused while seen, then sprays once the cop is gone", refused and Game.wanted == 0 and c.last_event == "respray", "ev=%s w=%d" % [c.last_event, Game.wanted])
+	ok("Spray shop: refused while seen, then sprays once the cop is gone", refused and Game.wanted == 0 and c.last_event == "respray", "ev=%s w=%d" % [c.last_event, Game.wanted])
 	c.police_cd = 0.0
 	m.toggle_car()
 	# traffic respawns never land on top of another car

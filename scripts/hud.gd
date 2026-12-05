@@ -1,5 +1,5 @@
 extends CanvasLayer
-## GTA2-style HUD: cash (top right), wanted stars (top centre), speed, messages.
+## HUD: cash (top right), wanted stars (top centre), speed, messages.
 
 var cash_l: Label
 var stars: Control
@@ -57,7 +57,7 @@ func _ready() -> void:
 	wasted_rect.visible = false
 	add_child(wasted_rect)
 	wasted_l = _label(120, Color(0.95, 0.1, 0.1))
-	wasted_l.text = "WASTED"
+	wasted_l.text = "FLATLINED"
 	wasted_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	wasted_l.size = Vector2(900, 160)
 	wasted_l.add_theme_constant_override("outline_size", 24)
@@ -79,7 +79,7 @@ func _ready() -> void:
 	net_l.size = Vector2(420, 26)
 
 func show_wasted(on: bool) -> void:
-	show_overlay(on, "WASTED", Color(0.95, 0.1, 0.1))
+	show_overlay(on, "FLATLINED", Color(0.95, 0.1, 0.1))
 
 func show_overlay(on: bool, text := "", col := Color.WHITE) -> void:
 	wasted_rect.visible = on

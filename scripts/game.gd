@@ -15,7 +15,7 @@ signal respect_changed
 signal npc_fired
 
 # ---- crime economy (v4) ----
-var mult := 1                 # cash multiplier: +1 per mission / kill frenzy, reset when busted or wasted
+var mult := 1                 # cash multiplier: +1 per mission / mayhem challenge, reset when busted or wasted
 const MULT_MAX := 5
 var respect := [0, 0, 0]      # per gang, -100..100
 var cop_sees := false         # set every frame by crime.gd; wanted decays only while false

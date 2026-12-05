@@ -15,3 +15,5 @@ web_build/*
 .DS_Store
 *.swp
 desktop_build/*
+# Gradle build template (installed by CI for the Play AAB)
+android/

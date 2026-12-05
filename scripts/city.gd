@@ -1,6 +1,6 @@
 class_name City
 extends Node3D
-## Procedural GTA2-style city: grid of roads, raised sidewalks, building blocks with
+## Procedural top-down city: grid of roads, raised sidewalks, building blocks with
 ## textured facades and roof clutter, parks and parking lots.
 
 var P := Game.P

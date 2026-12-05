@@ -395,7 +395,7 @@ func _v4(name: String) -> void:
 			await _wait(0.4)
 			m.player.global_position = cr.shop_pads[1][0]
 			await _wait(0.35)
-			await _capture("v4/12_ammu_weapon_shop")
+			await _capture("v4/12_gun_shop")
 		"frenzy":
 			var sk: Vector3 = cr.skull.global_position
 			m.player.global_position = sk + Vector3(0, -0.7, 0)

@@ -315,7 +315,7 @@ func _go(name: String) -> void:
 		_:
 			print("unknown playthrough ", name); get_tree().quit(2)
 
-## Steal a parked car, plough a crowd (1 star, not 5), lose the cop, Pay 'n' Spray repaint.
+## Steal a parked car, plough a crowd (1 star, not 5), lose the cop, Spray shop repaint.
 func joyride() -> void:
 	var P := Game.P
 	Game.cash = 900
@@ -359,10 +359,10 @@ func joyride() -> void:
 	await drive_path([Vector3(crowd_road.x + 2.5, 0, z0 + dirz * P)], 12.0, 24.0)
 	brake_peds = true
 	await _wait(0.3)
-	say("Wanted: %d star(s). Straight for the Pay 'n' Spray" % Game.wanted)
+	say("Wanted: %d star(s). Straight for the Spray shop" % Game.wanted)
 	for attempt in 3:
 		if m.player_car == null or m.player.dying: break
-		say("Into the Pay 'n' Spray")
+		say("Into the Spray shop")
 		await drive_to(c.respray_pos, 60.0, 30.0)
 		var t := 0.0
 		while t < 0.6 and Game.wanted > 0 and m.player_car:   # don't sit still with cops watching: they get out
@@ -370,7 +370,7 @@ func joyride() -> void:
 		if Game.wanted == 0 or m.player_car == null: break
 		say("\"LOSE THE COPS FIRST\" — drive off, lose them, come back (fix: no need to re-trigger the pad)")
 		await evade(30.0)
-	say("Pay 'n' Spray: new body paint only — windows, lights and tyres keep their colours" if c.last_event == "respray" else "Result: " + c.last_event)
+	say("Spray shop: new body paint only — windows, lights and tyres keep their colours" if c.last_event == "respray" else "Result: " + c.last_event)
 	await _wait(2.5)
 	if m.player_car:
 		await drive_path([m.player_car.global_position + m.player_car.forward() * 12.0], 6.0, 8.0)
@@ -487,7 +487,7 @@ func hit_job() -> void:
 	var smg_pad: Vector3 = c.shop_pads[1][0]
 	await drive_to(smg_pad + Vector3(0, 0, 6.5), 50.0)   # the road just south of the pads
 	await get_out()
-	say("Ammu: walk onto the SMG pad ($400)")
+	say("Gun shop: walk onto the SMG pad ($400)")
 	await walk_to(smg_pad, 8.0, 0.6)
 	await _wait(0.8)
 	await walk_to(smg_pad + Vector3(0, 0, 4.0), 4.0, 1.0)

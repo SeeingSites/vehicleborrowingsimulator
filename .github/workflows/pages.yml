@@ -87,6 +87,7 @@ jobs:
           test -f web_build/index.wasm
           rm -f web_build/.gdignore
           touch web_build/.nojekyll
+          cp store/privacy.html web_build/privacy.html
           du -sh web_build
 
       - uses: actions/configure-pages@v6
